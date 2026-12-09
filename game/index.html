@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAYANG PINBALL — shadow-puppet table</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0906; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #f2e3c2;
+    display: flex; align-items: stretch; justify-content: center;
+  }
+  .side {
+    flex: 1 1 0; min-width: 220px; max-width: 420px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(180deg, #1d150c, #14100a);
+  }
+  .side h1 {
+    margin: 0; font-size: 34px; letter-spacing: 2px; color: #f5c95c;
+    line-height: 1.05; text-transform: uppercase;
+  }
+  .side h1 small { display: block; font-size: 14px; letter-spacing: 4px; color: #d9a441; }
+  .score-box { border: 2px solid #d9a441; border-radius: 10px; padding: 10px 14px; background: #241a10; }
+  .score-box .label { font-size: 12px; letter-spacing: 3px; color: #d9a441; }
+  .score-box .value { font-size: 40px; font-weight: bold; color: #fff6d8; line-height: 1.1; }
+  .score-box .sub { font-size: 13px; color: #cbb27f; }
+  .row { display: flex; justify-content: space-between; font-size: 16px; }
+  .row b { color: #f5c95c; }
+  #hud-quests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  #hud-quests li {
+    border: 1px solid #6b4a1f; border-radius: 8px; padding: 8px 10px;
+    font-size: 14px; background: #1a1208;
+  }
+  #hud-quests li.done { border-color: #7dff8a; color: #b9ffc2; }
+  #hud-quests li b { color: #f5c95c; }
+  #hud-status { font-size: 15px; color: #ffd76a; min-height: 22px; }
+  .help { font-size: 13.5px; line-height: 1.55; color: #cbb27f; font-family: system-ui, sans-serif; }
+  .help b { color: #f2e3c2; }
+  .help kbd {
+    background: #2a1e10; border: 1px solid #d9a441; border-radius: 4px;
+    padding: 0 5px; font-family: monospace; color: #f5c95c;
+  }
+  .stage {
+    flex: 0 0 auto; height: 100vh; aspect-ratio: 900 / 1400;
+    display: flex; align-items: center; justify-content: center;
+    background: #14100a;
+  }
+  #game { height: 100%; width: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .foot { margin-top: auto; font-size: 12px; color: #8a6f3f; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+  <aside class="side">
+    <h1>Wayang<small>Pinball</small></h1>
+    <div class="score-box">
+      <div class="label">SCORE</div>
+      <div class="value" id="hud-score">0</div>
+      <div class="sub">HIGH <span id="hud-high">0</span> · MULT <span id="hud-mult">x1</span></div>
+    </div>
+    <div class="row"><span>BALLS</span><b id="hud-balls">●●●</b></div>
+    <div class="row"><span>TEMPLE LOCK</span><b id="hud-locks">CANDI ◇◇◇</b></div>
+    <div id="hud-status"></div>
+    <h2 style="margin:0;font-size:15px;letter-spacing:2px;color:#d9a441;">HERO QUESTS</h2>
+    <ul id="hud-quests"></ul>
+    <p class="help">
+      Light all 6 <b>WAYANG</b> lanes, finish the 4 hero quests, and the
+      <b>Mahabharata wizard</b> wakes — every score doubles for 30 seconds.
+      Lock 3 balls in the <b>Candi</b> for multiball and a 250K jackpot.
+    </p>
+    <p class="foot">Wayang Pinball — an original shadow-puppet table. Art, sound and
+    rules are our own; gamelan tones are synthesised live with WebAudio.</p>
+  </aside>
+  <main class="stage">
+    <canvas id="game" aria-label="Wayang Pinball: a shadow-puppet pinball table with flippers, bumpers, ramps and hero quests"></canvas>
+  </main>
+  <aside class="side">
+    <h2 style="margin:0;font-size:15px;letter-spacing:2px;color:#d9a441;">HOW TO PLAY</h2>
+    <p class="help">
+      <b>Flippers</b> — <kbd>Z</kbd> / <kbd>←</kbd> left, <kbd>/</kbd> / <kbd>→</kbd> right.
+      Click the left or right half of the table.<br>
+      <b>Plunger</b> — hold <kbd>Space</kbd> to charge, release to launch.
+      Green zone = skill shot, 100K. Hold the right edge of the table with the mouse.<br>
+      <b>Shots</b> — pop bumpers 1K · WAYANG lane 5K · ramps 15K · orbit 10K ·
+      drop targets 5K · spinner 100/tick · Candi lock 25K · jackpot 250K.<br>
+      <b>Combo</b> — chain hits within 4s to raise the multiplier to x5.<br>
+      <b>Ball save</b> — 12s after every serve, a drained ball comes back once.<br>
+      <b>Pause</b> <kbd>P</kbd> · <b>Restart</b> <kbd>R</kbd> · <b>Mute</b> <kbd>M</kbd>.
+    </p>
+    <h2 style="margin:0;font-size:15px;letter-spacing:2px;color:#d9a441;">THE TABLE</h2>
+    <p class="help">
+      Three pop bumpers guard the top, the WAYANG lanes arc across the middle,
+      two ramps (Candi and Naga) return the ball to the inlanes, three drop
+      targets stand before Srikandi's bow, and the Candi temple locks balls
+      for multiball. The drain waits below the flippers — keep the ball alive.
+    </p>
+    <p class="foot">Static files only — no network, no build step. Open
+    <code>game/index.html</code> in desktop Chrome, or run <code>node serve.ts</code>.</p>
+  </aside>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
